@@ -3,7 +3,7 @@
 import { motion } from "framer-motion";
 import { Zap } from "lucide-react";
 import CTAButton from "./CTAButton";
-import BoteMockup from "./BoteMockup";
+import ImagePlaceholder from "./ImagePlaceholder";
 
 const tags = ["134 mg cafeina", "50 g", "Mix frutal", "Portable energy"];
 
@@ -92,7 +92,7 @@ export default function HeroSection() {
             className="relative mx-auto w-64 sm:w-80"
           >
             <div className="animate-float-slow">
-              <BoteMockup tone="orange" />
+              <ImagePlaceholder ratio="3/4" />
             </div>
 
             {/* Elementos flotantes decorativos */}

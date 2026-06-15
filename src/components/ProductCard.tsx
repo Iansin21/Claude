@@ -7,18 +7,12 @@ import { useCart } from "@/context/CartContext";
 import { formatCurrency } from "@/lib/formatCurrency";
 import { buildWhatsappUrl, buildSingleProductMessage } from "@/lib/whatsapp";
 import Badge from "./Badge";
-import BoteMockup from "./BoteMockup";
+import ImagePlaceholder from "./ImagePlaceholder";
 import QuantitySelector from "./QuantitySelector";
 
 interface ProductCardProps {
   product: Product;
 }
-
-const toneByUnits: Record<number, "orange" | "blue" | "purple"> = {
-  1: "orange",
-  5: "blue",
-  10: "purple",
-};
 
 export default function ProductCard({ product }: ProductCardProps) {
   const { addToCart } = useCart();
@@ -41,10 +35,7 @@ export default function ProductCard({ product }: ProductCardProps) {
           </div>
         )}
         <div className="mx-auto w-2/3">
-          <BoteMockup
-            label={product.units > 1 ? `x${product.units}` : undefined}
-            tone={toneByUnits[product.units] ?? "orange"}
-          />
+          <ImagePlaceholder ratio="3/4" />
         </div>
       </div>
 

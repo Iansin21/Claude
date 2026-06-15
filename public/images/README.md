@@ -1,8 +1,8 @@
 # Imagenes de PowerGoms
 
-El sitio funciona SIN imagenes reales: los productos y el hero usan un mockup
-del bote hecho con CSS (`src/components/BoteMockup.tsx`). Cuando tengas las
-fotos reales, reemplaza estos archivos y conecta las rutas.
+El sitio funciona SIN imagenes reales: los productos y el hero dejan el espacio
+vacio (`src/components/ImagePlaceholder.tsx`). Cuando tengas las fotos reales,
+reemplaza ese placeholder por `next/image` y conecta las rutas de abajo.
 
 ## Archivos a reemplazar
 
