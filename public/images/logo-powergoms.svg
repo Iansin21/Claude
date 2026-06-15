@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="80" viewBox="0 0 320 80" role="img" aria-label="PowerGoms">
+  <rect x="6" y="18" width="44" height="44" rx="12" fill="#f36700"/>
+  <path d="M30 26 L20 44 H28 L26 56 L40 36 H31 Z" fill="#fff7ef"/>
+  <text x="62" y="52" font-family="Arial Black, Arial, sans-serif" font-size="34" font-weight="900" letter-spacing="-1">
+    <tspan fill="#080808">POWER</tspan><tspan fill="#f36700">GOMS</tspan>
+  </text>
+</svg>
