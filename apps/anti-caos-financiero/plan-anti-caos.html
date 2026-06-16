@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Plan Anti-Caos Financiero de 7 Días</title>
+<style>
+  /* ============================ Paleta y base ============================ */
+  :root {
+    --calm-50:#fbfaf8; --calm-100:#f5f3ef; --calm-200:#eceae4;
+    --ink:#1f2937; --ink-soft:#475569; --ink-deep:#0f243f;
+    --mint-50:#eefaf4; --mint-100:#d4f3e3; --mint-400:#34c191; --mint-500:#1fae7f; --mint-600:#188a66;
+    --stable-bg:#e7f7ee; --stable-text:#1b7a4f; --stable-ring:#34c191;
+    --caution-bg:#fef6e3; --caution-text:#a9700a; --caution-ring:#f0b429;
+    --risk-bg:#fdecec; --risk-text:#b23b3b; --risk-ring:#e8736f;
+    --radius:1.25rem;
+    --shadow:0 1px 2px rgba(16,36,63,.04), 0 8px 24px rgba(16,36,63,.06);
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html { scroll-behavior:smooth; }
+  body {
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--calm-50); color:var(--ink); line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+  .container { max-width:64rem; margin:0 auto; padding:0 1.25rem; }
+  .narrow { max-width:42rem; }
+  h1,h2,h3 { color:var(--ink-deep); line-height:1.2; }
+  a { color:var(--mint-600); }
+
+  /* ============================ Botones ============================ */
+  .btn { display:inline-flex; align-items:center; justify-content:center; gap:.5rem;
+    border-radius:var(--radius); padding:.85rem 1.5rem; font-size:1rem; font-weight:600;
+    cursor:pointer; border:1px solid transparent; transition:.15s; text-decoration:none; }
+  .btn-primary { background:var(--mint-500); color:#fff; box-shadow:var(--shadow); }
+  .btn-primary:hover { background:var(--mint-600); }
+  .btn-secondary { background:#fff; color:var(--ink); border-color:var(--calm-200); }
+  .btn-secondary:hover { border-color:var(--mint-400); color:var(--mint-600); }
+  .btn-sm { padding:.5rem 1rem; font-size:.875rem; }
+  .btn:disabled { opacity:.6; cursor:not-allowed; }
+  .btn-block { width:100%; }
+
+  /* ============================ Cards y campos ============================ */
+  .card { background:#fff; border:1px solid var(--calm-200); border-radius:var(--radius);
+    padding:1.5rem; box-shadow:var(--shadow); }
+  label.field-label { display:block; font-size:.875rem; font-weight:500; color:var(--ink); margin-bottom:.35rem; }
+  .input, select.input, textarea.input {
+    width:100%; border:1px solid var(--calm-200); border-radius:.75rem; padding:.75rem 1rem;
+    font-size:1rem; color:var(--ink); background:#fff; outline:none; transition:.15s; font-family:inherit; }
+  .input:focus { border-color:var(--mint-400); box-shadow:0 0 0 4px rgba(52,193,145,.2); }
+  textarea.input { resize:vertical; }
+  .money-wrap { position:relative; }
+  .money-wrap span.prefix { position:absolute; left:1rem; top:50%; transform:translateY(-50%); color:var(--ink-soft); }
+  .money-wrap input { padding-left:2rem; padding-right:3rem; }
+  .money-wrap span.suffix { position:absolute; right:1rem; top:50%; transform:translateY(-50%); color:var(--ink-soft); font-size:.85rem; }
+  .field-error { color:var(--risk-text); font-size:.85rem; margin-top:.25rem; }
+  .hint { color:var(--ink-soft); font-size:.78rem; margin-top:.25rem; }
+  .checkrow { display:flex; align-items:flex-start; gap:.5rem; font-size:.9rem; color:var(--ink); }
+  .checkrow input { margin-top:.25rem; }
+
+  /* ============================ Layout helpers ============================ */
+  .grid2 { display:grid; gap:1rem; }
+  @media(min-width:640px){ .grid2 { grid-template-columns:1fr 1fr; } }
+  .stack > * + * { margin-top:1.25rem; }
+  .row-between { display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap; }
+  .muted { color:var(--ink-soft); }
+  .small { font-size:.875rem; }
+  .hidden { display:none !important; }
+  .pill { display:inline-flex; align-items:center; gap:.4rem; border-radius:999px; padding:.25rem .75rem; font-size:.8rem; font-weight:600; }
+  .pill-mint { background:var(--mint-100); color:var(--mint-600); }
+
+  /* ============================ Secciones landing ============================ */
+  header.nav { position:sticky; top:0; z-index:30; background:rgba(251,250,248,.85);
+    backdrop-filter:blur(8px); border-bottom:1px solid var(--calm-200); }
+  header.nav .container { height:4rem; display:flex; align-items:center; justify-content:space-between; }
+  .brand { display:flex; align-items:center; gap:.5rem; font-weight:700; color:var(--ink-deep); text-decoration:none; }
+  .brand .logo { width:2.25rem; height:2.25rem; border-radius:.75rem; background:var(--mint-100);
+    color:var(--mint-600); display:grid; place-items:center; font-size:1.1rem; }
+  .hero { padding:4rem 0; }
+  .hero h1 { font-size:2.5rem; margin-top:1rem; letter-spacing:-.02em; }
+  @media(min-width:640px){ .hero h1 { font-size:3rem; } }
+  .hero p.lead { font-size:1.15rem; color:var(--ink-soft); margin-top:1.25rem; max-width:36rem; }
+  .hero .cta { margin-top:2rem; display:flex; gap:.75rem; flex-wrap:wrap; }
+  .section { padding:4rem 0; }
+  .section.alt { background:#fff; border-top:1px solid var(--calm-200); border-bottom:1px solid var(--calm-200); }
+  .section h2 { font-size:1.9rem; text-align:center; }
+  .section .sub { text-align:center; color:var(--ink-soft); margin-top:.75rem; }
+  .feature-grid { display:grid; gap:1.5rem; margin-top:3rem; }
+  @media(min-width:640px){ .cols-3 { grid-template-columns:repeat(3,1fr); } .cols-4 { grid-template-columns:repeat(2,1fr); } }
+  @media(min-width:1024px){ .cols-4 { grid-template-columns:repeat(4,1fr); } }
+  .feature .ico { width:3rem; height:3rem; border-radius:.75rem; background:var(--mint-100);
+    color:var(--mint-600); display:grid; place-items:center; font-size:1.3rem; }
+  .feature h3 { margin-top:1rem; font-size:1.05rem; }
+  .feature p { margin-top:.5rem; font-size:.9rem; color:var(--ink-soft); }
+
+  /* Precios */
+  .pricing { display:grid; gap:1.5rem; margin-top:3rem; }
+  @media(min-width:640px){ .pricing { grid-template-columns:repeat(2,1fr); } }
+  @media(min-width:1024px){ .pricing { grid-template-columns:repeat(4,1fr); } }
+  .price-card { display:flex; flex-direction:column; }
+  .price-card.highlight { outline:2px solid var(--mint-400); }
+  .price-card .price { font-size:1.85rem; font-weight:700; color:var(--ink-deep); margin-top:1rem; }
+  .price-card ul { list-style:none; margin-top:1.25rem; flex:1; }
+  .price-card li { display:flex; gap:.5rem; font-size:.875rem; color:var(--ink-soft); margin-bottom:.6rem; }
+  .price-card li::before { content:"✓"; color:var(--mint-500); font-weight:700; }
+
+  /* FAQ */
+  .faq { border:1px solid var(--calm-200); border-radius:var(--radius); overflow:hidden; margin-top:2.5rem; }
+  .faq details { border-bottom:1px solid var(--calm-200); }
+  .faq details:last-child { border-bottom:none; }
+  .faq summary { padding:1rem 1.25rem; font-weight:500; cursor:pointer; list-style:none; display:flex; justify-content:space-between; gap:1rem; }
+  .faq summary::-webkit-details-marker { display:none; }
+  .faq summary::after { content:"⌄"; color:var(--ink-soft); }
+  .faq p { padding:0 1.25rem 1.25rem; font-size:.9rem; color:var(--ink-soft); }
+
+  /* Disclaimer / safety */
+  .disclaimer { display:flex; gap:.75rem; background:var(--calm-100); border:1px solid var(--calm-200);
+    border-radius:.75rem; padding:1rem; font-size:.875rem; color:var(--ink-soft); }
+  .safety { display:flex; gap:.75rem; background:var(--risk-bg); border:1px solid var(--risk-ring);
+    border-radius:var(--radius); padding:1.25rem; color:var(--risk-text); }
+  .safety strong { display:block; margin-bottom:.25rem; }
+
+  /* ============================ Progreso / pasos ============================ */
+  .progress-track { height:.5rem; background:var(--calm-100); border-radius:999px; overflow:hidden; margin-top:.5rem; }
+  .progress-bar { height:100%; background:var(--mint-500); transition:.3s; }
+  .list-item { border:1px solid var(--calm-200); background:var(--calm-50); border-radius:.75rem; padding:1rem; margin-bottom:1rem; }
+  .remove-btn { color:var(--risk-text); font-size:.85rem; background:none; border:none; cursor:pointer; margin-top:.5rem; }
+  .remove-btn:hover { text-decoration:underline; }
+
+  /* ============================ Resultado ============================ */
+  .risk-badge { border-radius:var(--radius); padding:1.5rem; border:1px solid; }
+  .risk-verde { background:var(--stable-bg); color:var(--stable-text); border-color:var(--stable-ring); }
+  .risk-amarillo { background:var(--caution-bg); color:var(--caution-text); border-color:var(--caution-ring); }
+  .risk-rojo { background:var(--risk-bg); color:var(--risk-text); border-color:var(--risk-ring); }
+  .risk-badge .label { font-size:1.25rem; font-weight:700; }
+  .summary-row { display:flex; justify-content:space-between; padding:.6rem 0; border-bottom:1px solid var(--calm-200); font-size:.9rem; }
+  .summary-row:last-child { border-bottom:none; }
+  .summary-row .val { font-weight:600; }
+  .daily-box { background:var(--mint-50); border-radius:.75rem; padding:1rem; margin-top:1rem; }
+  .daily-box .amt { font-size:1.9rem; font-weight:700; color:var(--ink-deep); }
+  .pay-item { border:1px solid var(--calm-200); border-radius:.75rem; padding:1rem; margin-bottom:.75rem; }
+  .pay-item .rank { width:1.75rem; height:1.75rem; border-radius:999px; background:var(--calm-100);
+    display:inline-grid; place-items:center; font-weight:700; font-size:.85rem; }
+  .plan-day { position:relative; padding-left:3rem; margin-bottom:1.25rem; }
+  .plan-day .num { position:absolute; left:0; top:0; width:2.25rem; height:2.25rem; border-radius:.75rem;
+    background:var(--mint-100); color:var(--mint-600); display:grid; place-items:center; font-weight:700; }
+  .plan-day ul { list-style:none; margin-top:.4rem; }
+  .plan-day li { display:flex; gap:.5rem; font-size:.9rem; color:var(--ink-soft); margin-bottom:.25rem; }
+  .plan-day li::before { content:"•"; color:var(--mint-400); }
+  .empathy { background:var(--mint-50); border:1px solid var(--mint-100); border-radius:var(--radius); padding:1.5rem; }
+  .warnings { background:var(--caution-bg); border:1px solid var(--caution-ring); border-radius:var(--radius); padding:1.25rem; color:var(--caution-text); }
+  .warnings ul { list-style:none; margin-top:.75rem; }
+  .warnings li { display:flex; gap:.5rem; font-size:.875rem; margin-bottom:.5rem; }
+  .warnings li::before { content:"•"; }
+  .premium-cta { background:var(--ink-deep); color:#fff; border-radius:var(--radius); padding:2rem; }
+  .premium-cta h3 { color:#fff; margin-top:.75rem; }
+  .premium-cta p { color:rgba(255,255,255,.8); margin-top:.5rem; }
+  .reminder-box { background:var(--calm-50); border:1px solid var(--calm-200); border-radius:.75rem; padding:1rem; font-size:.9rem; margin-top:1rem; }
+
+  footer.site { background:#fff; border-top:1px solid var(--calm-200); padding:2.5rem 0; margin-top:3rem; }
+  footer.site .small { color:var(--ink-soft); }
+
+  /* ============================ Impresión / PDF ============================ */
+  @media print {
+    header.nav, footer.site, .no-print { display:none !important; }
+    body { background:#fff; }
+    .card, .risk-badge, .empathy, .warnings { box-shadow:none; break-inside:avoid; }
+    .view { display:block !important; }
+  }
+  .view { display:none; }
+  .view.active { display:block; }
+</style>
+</head>
+<body>
+
+<!-- ============================ NAV ============================ -->
+<header class="nav no-print">
+  <div class="container">
+    <a class="brand" href="#" onclick="goLanding();return false;">
+      <span class="logo">🛡️</span><span>Plan Anti-Caos</span>
+    </a>
+    <div style="display:flex;gap:1rem;align-items:center;">
+      <a href="#precios" class="small muted" style="text-decoration:none;">Premium</a>
+      <a href="#" class="btn btn-primary btn-sm" onclick="startForm();return false;">Crear mi plan</a>
+    </div>
+  </div>
+</header>
+
+<!-- ============================ VISTA: LANDING ============================ -->
+<div id="view-landing" class="view active">
+  <section class="hero">
+    <div class="container">
+      <span class="pill pill-mint">🌬️ Respira. Vamos a ordenar esto.</span>
+      <h1>Primeros auxilios para tu dinero, sin entrar en pánico</h1>
+      <p class="lead">Dime cuánto tienes, qué debes y cuándo cobras. Te doy un plan claro
+        para sobrevivir esta semana: qué pagar primero y cuánto puedes gastar cada día
+        hasta tu próximo ingreso.</p>
+      <div class="cta">
+        <a href="#" class="btn btn-primary" onclick="startForm();return false;">Crear mi plan de 7 días →</a>
+        <a href="#como" class="btn btn-secondary">Ver cómo funciona</a>
+      </div>
+      <p class="hint">Sin registro. Sin conexión bancaria. Listo en menos de 5 minutos.</p>
+    </div>
+  </section>
+
+  <section class="section alt" id="como">
+    <div class="container">
+      <h2>Tan simple como respirar y empezar</h2>
+      <p class="sub">No necesitas tener todo resuelto. Solo necesitamos ordenar los próximos 7 días.</p>
+      <div class="feature-grid cols-3">
+        <div class="card feature"><span class="ico">📝</span><h3>1. Cuéntanos lo básico</h3><p>Cuánto tienes hoy, cuándo cobras y cuáles son tus pagos y gastos de los próximos 7 días.</p></div>
+        <div class="card feature"><span class="ico">🧮</span><h3>2. Recibe tu diagnóstico</h3><p>Un semáforo claro (verde, amarillo o rojo), tu presupuesto diario y qué conviene pagar primero.</p></div>
+        <div class="card feature"><span class="ico">📅</span><h3>3. Sigue tu plan de 7 días</h3><p>Acciones simples para cada día, un mensaje sin juicios y un PDF que puedes descargar.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <h2>Pensado para cuando el dinero pesa</h2>
+      <p class="sub">Tu objetivo esta semana no es ser perfecto: es recuperar control.</p>
+      <div class="feature-grid cols-4">
+        <div class="card feature"><span class="ico">🤝</span><h3>Sin juicios</h3><p>Este plan no te juzga. Te ayuda a decidir qué va primero, con un tono humano.</p></div>
+        <div class="card feature"><span class="ico">🔒</span><h3>Privado por diseño</h3><p>No te conectamos a tu banco ni pedimos datos fiscales. Tus números viven en tu navegador.</p></div>
+        <div class="card feature"><span class="ico">⚡</span><h3>Claridad en minutos</h3><p>Separamos lo urgente, lo esencial y lo que puede esperar.</p></div>
+        <div class="card feature"><span class="ico">📄</span><h3>Te lo llevas contigo</h3><p>Descarga tu plan en PDF y consúltalo cuando lo necesites.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section alt" id="precios">
+    <div class="container">
+      <h2>Empieza gratis, mejora si lo necesitas</h2>
+      <p class="sub">El plan de 7 días es gratis. La versión premium es un pago único, sin suscripciones.</p>
+      <div class="pricing" id="pricing-cards"></div>
+      <p class="hint" style="text-align:center;margin-top:1.5rem;">Modo demo: los pagos están desactivados en esta versión local.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container narrow">
+      <h2>Preguntas frecuentes</h2>
+      <div class="faq" id="faq-list"></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="premium-cta" style="text-align:center;">
+        <h2 style="color:#fff;">No necesitas tener todo resuelto</h2>
+        <p style="max-width:36rem;margin:.75rem auto 0;">Solo necesitamos ordenar los próximos 7 días. Respira, y vamos paso a paso.</p>
+        <a href="#" class="btn btn-primary" style="margin-top:1.5rem;" onclick="startForm();return false;">Crear mi plan de 7 días →</a>
+      </div>
+      <div class="disclaimer narrow" style="margin:2rem auto 0;">
+        <span>ℹ️</span>
+        <p>Esta herramienta ofrece orientación educativa y organización financiera básica. No sustituye
+        asesoría financiera, legal, psicológica o médica profesional. Si estás en una situación de
+        emergencia o crisis emocional, busca ayuda profesional o contacta servicios de emergencia de tu localidad.</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ============================ VISTA: FORMULARIO ============================ -->
+<div id="view-form" class="view">
+  <div class="container narrow" style="padding-top:2.5rem;padding-bottom:3rem;">
+    <h1 style="font-size:1.9rem;">Vamos a ordenar tu semana</h1>
+    <p class="muted" style="margin-top:.5rem;">Responde con calma. Una estimación está bien; siempre puedes ajustar después.</p>
+
+    <div class="card" style="margin-top:1.5rem;">
+      <div class="row-between small muted">
+        <span id="step-label">Paso 1 de 5</span>
+        <span id="step-pct">20%</span>
+      </div>
+      <div class="progress-track"><div class="progress-bar" id="progress-bar" style="width:20%"></div></div>
+
+      <div style="margin-top:1.5rem;" id="step-body"></div>
+    </div>
+
+    <div class="row-between" style="margin-top:1.5rem;">
+      <button class="btn btn-secondary" id="btn-back" onclick="prevStep()">← Atrás</button>
+      <button class="btn btn-primary" id="btn-next" onclick="nextStep()">Continuar →</button>
+    </div>
+
+    <div class="disclaimer" style="margin-top:1.5rem;">
+      <span>ℹ️</span>
+      <p>Esta herramienta ofrece orientación educativa y organización financiera básica. No sustituye
+      asesoría financiera, legal, psicológica o médica profesional.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ============================ VISTA: RESULTADO ============================ -->
+<div id="view-result" class="view">
+  <div class="container narrow" style="padding-top:2.5rem;padding-bottom:3rem;">
+    <div class="row-between no-print">
+      <div>
+        <h1 style="font-size:1.9rem;">Tu plan de esta semana</h1>
+        <p class="muted" style="margin-top:.25rem;">Aquí está lo que conviene hacer, paso a paso.</p>
+      </div>
+      <button class="btn btn-secondary btn-sm" onclick="restart()">↺ Reiniciar plan</button>
+    </div>
+    <div class="stack" id="result-body" style="margin-top:2rem;"></div>
+  </div>
+</div>
+
+<!-- ============================ FOOTER ============================ -->
+<footer class="site no-print">
+  <div class="container">
+    <p style="font-weight:600;color:var(--ink-deep);">Plan Anti-Caos Financiero de 7 Días</p>
+    <p class="small" style="margin-top:.5rem;max-width:30rem;">Esta herramienta ofrece orientación educativa y organización
+      financiera básica. No sustituye asesoría financiera, legal, psicológica o médica profesional.</p>
+    <p class="small" style="margin-top:1.5rem;opacity:.7;">© <span id="year"></span> Plan Anti-Caos Financiero. Herramienta educativa de
+      organización personal. No es asesoría financiera, legal, psicológica ni médica. No se conecta a bancos.</p>
+  </div>
+</footer>
+
+<script>
+/* =========================================================================
+   DATOS Y CONSTANTES
+   ========================================================================= */
+const ESSENTIAL_CATEGORIES = ["vivienda","alimentacion","transporte","servicios","salud"];
+const CATEGORY_LABELS = {
+  vivienda:"Vivienda (renta / hipoteca)", alimentacion:"Alimentación (comida / despensa)",
+  transporte:"Transporte (para trabajar / estudiar)", servicios:"Servicios (luz, agua, gas, internet)",
+  salud:"Salud (medicinas, consultas)", deuda:"Deuda (tarjeta, préstamo)",
+  educacion:"Educación (colegiatura)", suscripcion:"Suscripción (streaming, apps)", otro:"Otro"
+};
+const GREEN_BUFFER_RATIO = 0.2;
+const TIGHT_DAILY_BUDGET = 50;
+const RISK_MESSAGES = {
+  verde:"Tu situación parece manejable si mantienes control esta semana.",
+  amarillo:"Tu situación requiere cuidado. Conviene reducir gastos no esenciales y priorizar pagos.",
+  rojo:"Tu situación necesita atención inmediata. Vamos a priorizar lo esencial y evitar decisiones impulsivas."
+};
+const RISK_LABEL = { verde:"Verde · Manejable", amarillo:"Amarillo · Requiere cuidado", rojo:"Rojo · Atención inmediata" };
+const RISK_ICON = { verde:"✅", amarillo:"⚠️", rojo:"🔴" };
+
+const PLANS = [
+  { id:"gratis", name:"Plan gratuito", price:0, tagline:"Tus primeros auxilios de esta semana.",
+    features:["Diagnóstico tipo semáforo","Plan de 7 días","Presupuesto diario sugerido","Priorización de pagos","PDF básico"] },
+  { id:"express", name:"Reporte express", price:49, tagline:"Un reporte más detallado de tu semana.",
+    features:["Todo lo del plan gratuito","Reporte detallado en PDF premium","Frases y recordatorios personalizados","Checklist de deudas"] },
+  { id:"extendido", name:"Plan extendido", price:99, tagline:"De sobrevivir la semana a ordenar el mes.", highlight:true,
+    features:["Todo lo del reporte express","Plan extendido de 30 días","Tabla mensual simple","Guía para reducir gastos"] },
+  { id:"premium", name:"Plan premium", price:149, tagline:"El paquete completo para retomar el control.",
+    features:["Todo lo del plan extendido","Plantilla descargable de presupuesto","Checklist mensual de deudas","Recordatorios listos para copiar"] }
+];
+
+const FAQS = [
+  ["¿Esto es asesoría financiera profesional?","No. Es una herramienta educativa para organizar tu dinero y priorizar pagos durante una semana. No sustituye asesoría profesional."],
+  ["¿Se conecta a mi banco?","No. Nunca pedimos acceso a tu banco, ni contraseñas, ni datos fiscales. Tú escribes los montos manualmente."],
+  ["¿Tengo que crear una cuenta?","No. Puedes obtener tu plan de 7 días sin registrarte ni iniciar sesión."],
+  ["¿Qué datos guardan?","Nada se envía a un servidor: tus datos viven solo en tu navegador durante la sesión."],
+  ["¿Me van a decir que deje de pagar mis deudas?","No. Te ayudamos a ordenar qué conviene atender primero y, si algo no alcanza, a considerar contactar a tu acreedor."],
+  ["¿Estoy en una crisis emocional, esto me ayuda?","Esta herramienta no atiende emergencias emocionales. Si estás en crisis, busca apoyo inmediato con una persona de confianza o servicios de emergencia de tu localidad."]
+];
+
+/* =========================================================================
+   UTILIDADES
+   ========================================================================= */
+const fmtMoney = n => new Intl.NumberFormat("es-MX",{style:"currency",currency:"MXN"}).format(Number.isFinite(n)?n:0);
+function fmtDate(iso){ if(!iso) return "Sin fecha"; const d=new Date(iso+"T00:00:00");
+  if(isNaN(d)) return "Sin fecha"; return new Intl.DateTimeFormat("es-MX",{day:"2-digit",month:"long",year:"numeric"}).format(d); }
+function todayIso(){ const n=new Date(); n.setMinutes(n.getMinutes()-n.getTimezoneOffset()); return n.toISOString().slice(0,10); }
+function daysUntil(iso){ const f=new Date(todayIso()+"T00:00:00"), t=new Date(iso+"T00:00:00");
+  if(isNaN(t)||isNaN(f)) return 1; return Math.max(1, Math.ceil((t-f)/86400000)); }
+const sum = arr => arr.reduce((a,x)=>a+(Number(x.amount)||0),0);
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+
+// eslint-disable-next-line no-control-regex
+const CONTROL_CHARS = /[\x00-\x1F\x7F]/g;
+const sanitize = v => String(v||"").replace(CONTROL_CHARS,"").trim();
+
+/* ----- Detección de posible crisis emocional ----- */
+const CRISIS_PATTERNS = [
+  /\bsuicid/i,/\bme quiero morir\b/i,/\bquiero morir\b/i,/\bya no quiero vivir\b/i,/\bno quiero vivir\b/i,
+  /\bno quiero seguir\b/i,/\bquitarme la vida\b/i,/\bacabar con (todo|mi vida)\b/i,/\bterminar con (todo|mi vida)\b/i,
+  /\bya no puedo (mas|seguir|vivir)\b/i,/\bme quiero (matar|lastimar|hacer dano)\b/i,/\bmatarme\b/i,/\blastimarme\b/i,
+  /\bhacerme dano\b/i,/\bautolesion/i,/\bdesaparecer para siempre\b/i,/\bno vale la pena vivir\b/i,/\bmejor (no estar|no existir|muerto)\b/i
+];
+function detectCrisis(text){ if(!text) return false;
+  const n = text.normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/ñ/gi,"n");
+  return CRISIS_PATTERNS.some(p=>p.test(n)); }
+
+/* =========================================================================
+   MOTOR DE CÁLCULO (portado de lib/)
+   ========================================================================= */
+function computeCore(input){
+  const availableCash = Math.max(0, input.availableCash||0);
+  const days = daysUntil(input.nextIncomeDate);
+  const totalUrgent = sum(input.urgentPayments);
+  const totalUnavoid = sum(input.unavoidableExpenses);
+  const totalDebts = sum(input.debts);
+  const essentials = totalUrgent + totalUnavoid;
+  const remaining = availableCash - essentials;
+  const daily = remaining>0 ? remaining/days : 0;
+  return { availableCash, days, totalUrgent, totalUnavoid, totalDebts, essentials, remaining, daily };
+}
+function assessRisk(c){
+  if(c.remaining < 0) return "rojo";
+  if(c.essentials === 0) return c.availableCash>0 ? "verde" : "amarillo";
+  const ratio = c.remaining / c.essentials;
+  const tight = c.daily < TIGHT_DAILY_BUDGET;
+  if(ratio >= GREEN_BUFFER_RATIO && !tight) return "verde";
+  return "amarillo";
+}
+function normalizeEssential(p){ return p.isEssential || ESSENTIAL_CATEGORIES.includes(p.category); }
+function dueTime(d){ if(!d) return Infinity; const t=new Date(d+"T00:00:00").getTime(); return isNaN(t)?Infinity:t; }
+const URGENCY_W = { alta:0, media:1, baja:2 };
+const STRESS_TO_URGENCY = { alto:"alta", medio:"media", bajo:"baja" };
+
+function prioritize(input){
+  const items = [];
+  input.urgentPayments.forEach(p=>items.push({...p, isEssential:normalizeEssential(p)}));
+  input.unavoidableExpenses.forEach(p=>items.push({...p, isEssential:normalizeEssential(p)}));
+  input.debts.forEach(d=>items.push({
+    name:d.name, amount:(d.minimumPayment>0?d.minimumPayment:d.amount), dueDate:d.dueDate,
+    category:"deuda", urgencyLevel:STRESS_TO_URGENCY[d.stressLevel]||"media", isEssential:false, hasPenalty:true }));
+  items.sort((a,b)=>{
+    if(a.isEssential!==b.isEssential) return a.isEssential?-1:1;
+    const dt = dueTime(a.dueDate)-dueTime(b.dueDate); if(dt!==0) return dt;
+    if(a.hasPenalty!==b.hasPenalty) return a.hasPenalty?-1:1;
+    const uw = (URGENCY_W[a.urgencyLevel]??1)-(URGENCY_W[b.urgencyLevel]??1); if(uw!==0) return uw;
+    return String(a.name).localeCompare(String(b.name));
+  });
+  return items.map((it,i)=>({ item:it, rank:i+1, recommendation:buildRec(it) }));
+}
+function buildRec(it){
+  const parts=[];
+  if(it.isEssential) parts.push("Cubre una necesidad básica ("+(CATEGORY_LABELS[it.category]||"esencial").toLowerCase()+"), por eso conviene atenderlo primero.");
+  else if(it.category==="deuda") parts.push("Es una deuda: si no puedes cubrirla completa, considera contactar al acreedor para acordar una opción.");
+  else parts.push("No es esencial; podría esperar o ajustarse si el dinero está apretado.");
+  if(it.hasPenalty && it.category!=="deuda") parts.push("Considera priorizarlo porque podría generar un recargo o corte de servicio.");
+  if(it.dueDate) parts.push("Tiene fecha límite cercana, tenlo presente al ordenar tus pagos.");
+  return parts.join(" ");
+}
+
+/* ----- Plan de 7 días ----- */
+function generatePlan(input, core, risk){
+  const daily = fmtMoney(core.daily);
+  const reducible = sanitize(input.reducibleExpenses);
+  const d1 = risk==="rojo" ? "Concéntrate solo en lo que vence primero: techo, comida y transporte para trabajar."
+    : "Marca cuáles pagos vencen en los próximos 2-3 días.";
+  const d2 = risk==="rojo" ? `Pausa todo gasto no esencial. Tu límite por día será de ${daily} hasta tu próximo ingreso.`
+    : risk==="amarillo" ? `Define tu límite diario en ${daily} y evita gastos no esenciales esta semana.`
+    : `Tu límite diario sugerido es ${daily}. Tienes algo de margen: cuida no relajarlo de más.`;
+  const d4 = risk==="rojo" ? "Revisa si hay algo que puedas vender, un ingreso extra rápido o un apoyo temporal de alguien de confianza."
+    : "Explora un pequeño ingreso extra o un ajuste temporal que te dé más holgura.";
+  const d7 = risk==="verde" ? "Si sobró algo, separa una pequeña cantidad como colchón para imprevistos."
+    : risk==="amarillo" ? "Anota qué gasto lograste reducir y qué aprendiste para la próxima semana."
+    : "Reconoce lo que lograste sostener esta semana, por pequeño que parezca. Es avance.";
+  return [
+    { day:1, title:"Ver con claridad", actions:["Revisa cuánto dinero tienes disponible hoy.","Separa tus gastos esenciales.","Identifica los pagos que vencen primero.",d1] },
+    { day:2, title:"Poner un límite", actions:["Reduce o pausa gastos no esenciales por ahora.",d2, reducible?("Empieza por reducir lo que identificaste: "+reducible+"."):"Elige un gasto que puedas reducir temporalmente."] },
+    { day:3, title:"Ordenar deudas y fechas", actions:["Revisa tus deudas y sus fechas límite.","Si algo no alcanza, considera contactar al acreedor para acordar una opción.","No tomes decisiones impulsivas (ni nuevos préstamos caros) ahora."] },
+    { day:4, title:"Buscar holgura", actions:[d4,"Confirma que tus pagos prioritarios siguen cubiertos."] },
+    { day:5, title:"Revisar avance", actions:["Compara lo que llevas gastado contra tu límite diario.","Ajusta el presupuesto si algo cambió."] },
+    { day:6, title:"Preparar lo que viene", actions:["Prepara los próximos pagos cercanos a tu fecha de ingreso.","Deja listo lo más importante."] },
+    { day:7, title:"Cierre y respiro", actions:["Cierre rápido: qué se cubrió y qué quedó pendiente.","Mini reflexión: una cosa que harías distinto.",d7] }
+  ];
+}
+function empathy(risk){
+  const base = "Lo que estás sintiendo tiene sentido. Cuando el dinero no está claro, todo se siente más pesado. La idea de este plan no es juzgarte, sino ayudarte a ver los siguientes pasos con más calma.";
+  const tail = risk==="rojo" ? " Hoy el objetivo no es resolver todo: es cubrir lo esencial y dar un paso a la vez."
+    : risk==="amarillo" ? " Vas a recuperar control esta semana ordenando lo urgente, lo esencial y lo que puede esperar."
+    : " Tienes una base manejable; aprovechemos esta semana para sostener el control y, si se puede, empezar un pequeño ahorro.";
+  return base + tail;
+}
+function genWarnings(core, risk){
+  const w=[];
+  if(risk==="rojo"){ w.push("El dinero disponible no alcanza para cubrir todos los pagos esenciales. Prioriza techo, comida y transporte para trabajar.");
+    w.push("Evita préstamos rápidos con intereses muy altos para tapar el hueco: suelen empeorar la situación."); }
+  if(core.daily>0 && core.daily<50) w.push("Tu presupuesto diario es muy ajustado. Reserva primero lo indispensable de cada día.");
+  if(core.totalDebts>0 && core.remaining>=0 && core.daily<100) w.push("Tienes deudas activas y poco margen. Si algo no alcanza, considera acordar opciones con el acreedor antes de atrasarte.");
+  w.push("Estas sugerencias son educativas y generales. Tus circunstancias pueden cambiar el orden recomendado.");
+  return w;
+}
+function computeResult(input){
+  const core = computeCore(input);
+  const risk = assessRisk(core);
+  return { risk, core,
+    prioritized: prioritize(input),
+    plan: generatePlan(input, core, risk),
+    empathyMsg: empathy(risk),
+    warnings: genWarnings(core, risk),
+    crisis: detectCrisis(input.mainStress) };
+}
+
+/* =========================================================================
+   ESTADO DEL FORMULARIO
+   ========================================================================= */
+let step = 1;
+const TOTAL = 5;
+const state = {
+  availableCash:"", nextIncomeDate:"", nextIncomeAmount:"",
+  urgentPayments:[], unavoidableExpenses:[], debts:[],
+  noUnavoidable:false, reducibleExpenses:"", mainStress:""
+};
+let lastResult = null;
+
+function emptyPayment(){ return { id:crypto.randomUUID(), name:"", amount:"", dueDate:"", category:"otro", urgencyLevel:"media", hasPenalty:false }; }
+function emptyDebt(){ return { id:crypto.randomUUID(), name:"", amount:"", minimumPayment:"", dueDate:"", stressLevel:"medio" }; }
+
+/* =========================================================================
+   NAVEGACIÓN DE VISTAS
+   ========================================================================= */
+function show(view){ document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
+  document.getElementById(view).classList.add("active"); window.scrollTo(0,0); }
+function goLanding(){ show("view-landing"); }
+function startForm(){ step=1; show("view-form"); renderStep(); }
+
+/* =========================================================================
+   RENDER DE PASOS
+   ========================================================================= */
+const catOptions = Object.entries(CATEGORY_LABELS).map(([v,l])=>`<option value="${v}">${l}</option>`).join("");
+const urgOptions = `<option value="alta">Urgencia alta</option><option value="media" selected>Urgencia media</option><option value="baja">Urgencia baja</option>`;
+const stressOptions = `<option value="alto">Me estresa mucho</option><option value="medio" selected>Me estresa algo</option><option value="bajo">Me estresa poco</option>`;
+
+function renderStep(){
+  document.getElementById("step-label").textContent = `Paso ${step} de ${TOTAL}`;
+  const pct = Math.round(step/TOTAL*100);
+  document.getElementById("step-pct").textContent = pct+"%";
+  document.getElementById("progress-bar").style.width = pct+"%";
+  document.getElementById("btn-back").style.visibility = step===1 ? "hidden" : "visible";
+  document.getElementById("btn-next").textContent = step===TOTAL ? "✨ Ver mi plan" : "Continuar →";
+  const body = document.getElementById("step-body");
+
+  if(step===1){
+    body.innerHTML = `
+      <h2 style="font-size:1.5rem;">¿Con cuánto cuentas?</h2>
+      <p class="muted">Empecemos por lo esencial: cuánto tienes hoy y cuándo vuelves a recibir dinero.</p>
+      <div class="stack" style="margin-top:1.25rem;">
+        <div>${moneyField("availableCash","¿Cuánto dinero tienes disponible hoy?")}</div>
+        <div><label class="field-label">¿Cuándo vuelves a recibir dinero?</label>
+          <input type="date" class="input" min="${todayIso()}" value="${esc(state.nextIncomeDate)}" oninput="state.nextIncomeDate=this.value"></div>
+        <div>${moneyField("nextIncomeAmount","¿Cuánto esperas recibir?")}<p class="hint">Una estimación está bien.</p></div>
+      </div>`;
+  } else if(step===2){
+    body.innerHTML = `
+      <h2 style="font-size:1.5rem;">Tus pagos urgentes</h2>
+      <p class="muted">Pagos que vencen en los próximos 7 días. Puedes agregar varios.</p>
+      <div id="list-urgent" style="margin-top:1.25rem;"></div>
+      <button class="btn btn-secondary btn-block" onclick="addItem('urgentPayments')">+ Agregar pago urgente</button>`;
+    renderList("urgentPayments","list-urgent","Si no tienes pagos urgentes esta semana, puedes continuar.");
+  } else if(step===3){
+    body.innerHTML = `
+      <h2 style="font-size:1.5rem;">Tus gastos inevitables</h2>
+      <p class="muted">Gastos que difícilmente puedes evitar esta semana: comida, transporte, servicios.</p>
+      <div id="list-unavoid" style="margin-top:1.25rem;"></div>
+      <button class="btn btn-secondary btn-block" onclick="addItem('unavoidableExpenses')">+ Agregar gasto inevitable</button>
+      <label class="checkrow" style="margin-top:1rem;">
+        <input type="checkbox" ${state.noUnavoidable?"checked":""} onchange="state.noUnavoidable=this.checked">
+        No tengo gastos inevitables esta semana.</label>
+      <p class="field-error hidden" id="err-unavoid">Agrega al menos un gasto inevitable o confirma que no tienes.</p>`;
+    renderList("unavoidableExpenses","list-unavoid","Agrega al menos uno o confirma abajo que no tienes.");
+  } else if(step===4){
+    body.innerHTML = `
+      <h2 style="font-size:1.5rem;">¿Tienes deudas activas?</h2>
+      <p class="muted">Agrega solo lo que recuerdes. Si no tienes deudas, puedes continuar sin agregar nada.</p>
+      <div id="list-debts" style="margin-top:1.25rem;"></div>
+      <button class="btn btn-secondary btn-block" onclick="addDebt()">+ Agregar deuda</button>`;
+    renderDebts();
+  } else if(step===5){
+    body.innerHTML = `
+      <h2 style="font-size:1.5rem;">Un poco de contexto</h2>
+      <p class="muted">Esto nos ayuda a darte un plan más cercano. Nada de esto se comparte con nadie.</p>
+      <div class="stack" style="margin-top:1.25rem;">
+        <div><label class="field-label">¿Qué gasto podrías reducir temporalmente?</label>
+          <textarea class="input" rows="3" maxlength="200" oninput="state.reducibleExpenses=this.value" placeholder="Ej. salidas, antojos, una suscripción...">${esc(state.reducibleExpenses)}</textarea></div>
+        <div><label class="field-label">¿Qué es lo que más te está estresando en este momento?</label>
+          <textarea class="input" rows="4" maxlength="400" id="stress-field" oninput="onStressInput(this.value)" placeholder="Escríbelo con tus palabras.">${esc(state.mainStress)}</textarea></div>
+        <div id="safety-slot"></div>
+        <div class="disclaimer"><span>ℹ️</span><p>Esta herramienta ofrece orientación educativa y organización financiera básica.
+          No sustituye asesoría financiera, legal, psicológica o médica profesional. Si estás en una situación de emergencia o
+          crisis emocional, busca ayuda profesional o contacta servicios de emergencia de tu localidad.</p></div>
+      </div>`;
+    onStressInput(state.mainStress);
+  }
+}
+
+function moneyField(key,label){
+  return `<label class="field-label">${label}</label>
+    <div class="money-wrap"><span class="prefix">$</span>
+      <input type="number" min="0" step="0.01" class="input" placeholder="0.00"
+        value="${esc(state[key])}" oninput="state['${key}']=this.value"><span class="suffix">MXN</span></div>`;
+}
+
+function renderList(key, mountId, emptyHint){
+  const mount = document.getElementById(mountId); if(!mount) return;
+  const arr = state[key];
+  if(arr.length===0){ mount.innerHTML = `<p class="muted small" style="margin-bottom:1rem;">${emptyHint}</p>`; return; }
+  mount.innerHTML = arr.map((it,i)=>`
+    <div class="list-item">
+      <div class="grid2">
+        <div><label class="field-label">Nombre</label>
+          <input class="input" placeholder="Ej. Renta, despensa, luz..." value="${esc(it.name)}"
+            oninput="state.${key}[${i}].name=this.value"></div>
+        <div><label class="field-label">Monto</label>
+          <div class="money-wrap"><span class="prefix">$</span>
+          <input type="number" min="0" step="0.01" class="input" placeholder="0.00" value="${esc(it.amount)}"
+            oninput="state.${key}[${i}].amount=this.value"><span class="suffix">MXN</span></div></div>
+        <div><label class="field-label">Fecha límite (opcional)</label>
+          <input type="date" class="input" value="${esc(it.dueDate)}" oninput="state.${key}[${i}].dueDate=this.value"></div>
+        <div><label class="field-label">Categoría</label>
+          <select class="input" onchange="state.${key}[${i}].category=this.value">${selWith(catOptions,it.category)}</select></div>
+        <div><label class="field-label">Nivel de urgencia</label>
+          <select class="input" onchange="state.${key}[${i}].urgencyLevel=this.value">${selWith(urgOptions,it.urgencyLevel)}</select></div>
+        <label class="checkrow" style="align-self:end;padding-bottom:.5rem;">
+          <input type="checkbox" ${it.hasPenalty?"checked":""} onchange="state.${key}[${i}].hasPenalty=this.checked">
+          Genera recargo o corte si no se paga</label>
+      </div>
+      <button class="remove-btn" onclick="removeItem('${key}',${i})">🗑 Quitar</button>
+    </div>`).join("");
+}
+function renderDebts(){
+  const mount = document.getElementById("list-debts"); if(!mount) return;
+  const arr = state.debts;
+  if(arr.length===0){ mount.innerHTML = ""; return; }
+  mount.innerHTML = arr.map((it,i)=>`
+    <div class="list-item">
+      <div class="grid2">
+        <div><label class="field-label">Nombre de la deuda</label>
+          <input class="input" placeholder="Ej. Tarjeta, préstamo..." value="${esc(it.name)}" oninput="state.debts[${i}].name=this.value"></div>
+        <div><label class="field-label">Saldo aproximado</label>
+          <div class="money-wrap"><span class="prefix">$</span>
+          <input type="number" min="0" step="0.01" class="input" placeholder="0.00" value="${esc(it.amount)}"
+            oninput="state.debts[${i}].amount=this.value"><span class="suffix">MXN</span></div></div>
+        <div><label class="field-label">Pago mínimo (opcional)</label>
+          <div class="money-wrap"><span class="prefix">$</span>
+          <input type="number" min="0" step="0.01" class="input" placeholder="0.00" value="${esc(it.minimumPayment)}"
+            oninput="state.debts[${i}].minimumPayment=this.value"><span class="suffix">MXN</span></div></div>
+        <div><label class="field-label">Próxima fecha (opcional)</label>
+          <input type="date" class="input" value="${esc(it.dueDate)}" oninput="state.debts[${i}].dueDate=this.value"></div>
+        <div><label class="field-label">¿Cuánto te estresa?</label>
+          <select class="input" onchange="state.debts[${i}].stressLevel=this.value">${selWith(stressOptions,it.stressLevel)}</select></div>
+      </div>
+      <button class="remove-btn" onclick="removeDebt(${i})">🗑 Quitar</button>
+    </div>`).join("");
+}
+function selWith(opts, val){ return opts.replace(new RegExp(`value="${val}"( selected)?`),`value="${val}" selected`); }
+
+function addItem(key){ state[key].push(emptyPayment()); renderStep(); }
+function removeItem(key,i){ state[key].splice(i,1); renderStep(); }
+function addDebt(){ state.debts.push(emptyDebt()); renderStep(); }
+function removeDebt(i){ state.debts.splice(i,1); renderStep(); }
+
+function onStressInput(val){ state.mainStress = val;
+  const slot = document.getElementById("safety-slot"); if(!slot) return;
+  slot.innerHTML = detectCrisis(val) ? `
+    <div class="safety"><span style="font-size:1.5rem;">🛟</span><div>
+      <strong>Antes de seguir, queremos cuidarte</strong>
+      <p class="small">Lamento que estés pasando por esto. Esta herramienta no está diseñada para atender emergencias
+      emocionales. Por favor busca apoyo inmediato con una persona de confianza, servicios de emergencia de tu localidad
+      o una línea de ayuda profesional.</p></div></div>` : "";
+}
+
+/* =========================================================================
+   VALIDACIÓN POR PASO + AVANCE
+   ========================================================================= */
+function nextStep(){
+  if(!validateStep()) return;
+  if(step<TOTAL){ step++; renderStep(); }
+  else finish();
+}
+function prevStep(){ if(step>1){ step--; renderStep(); } }
+
+function validateStep(){
+  if(step===1){
+    const cash = parseFloat(state.availableCash);
+    if(!(cash>=0) || state.availableCash===""){ alert("Ingresa cuánto dinero tienes disponible hoy."); return false; }
+    if(!state.nextIncomeDate){ alert("Selecciona cuándo vuelves a recibir dinero."); return false; }
+    if(state.nextIncomeDate < todayIso()){ alert("La fecha de tu próximo ingreso no puede ser en el pasado."); return false; }
+    if(!(parseFloat(state.nextIncomeAmount)>=0) || state.nextIncomeAmount===""){ alert("Ingresa cuánto esperas recibir (una estimación está bien)."); return false; }
+  }
+  if(step===3){
+    if(state.unavoidableExpenses.length===0 && !state.noUnavoidable){
+      const err=document.getElementById("err-unavoid"); if(err) err.classList.remove("hidden"); return false; }
+  }
+  return true;
+}
+
+/* =========================================================================
+   FINALIZAR -> RESULTADO
+   ========================================================================= */
+function num(v){ const n=parseFloat(v); return Number.isFinite(n)?n:0; }
+function buildInput(){
+  const mapPay = a => a.map(p=>({ name:sanitize(p.name)||"Sin nombre", amount:num(p.amount), dueDate:p.dueDate||undefined,
+    category:p.category, urgencyLevel:p.urgencyLevel, isEssential:false, hasPenalty:!!p.hasPenalty }));
+  return {
+    availableCash:num(state.availableCash), nextIncomeDate:state.nextIncomeDate, nextIncomeAmount:num(state.nextIncomeAmount),
+    urgentPayments:mapPay(state.urgentPayments), unavoidableExpenses:mapPay(state.unavoidableExpenses),
+    debts:state.debts.map(d=>({ name:sanitize(d.name)||"Deuda", amount:num(d.amount), minimumPayment:num(d.minimumPayment), dueDate:d.dueDate||undefined, stressLevel:d.stressLevel })),
+    reducibleExpenses:sanitize(state.reducibleExpenses), mainStress:sanitize(state.mainStress)
+  };
+}
+function finish(){
+  const input = buildInput();
+  lastResult = computeResult(input);
+  renderResult(lastResult, input);
+  show("view-result");
+}
+
+function renderResult(r, input){
+  const c = r.core;
+  const payItems = r.prioritized.length ? r.prioritized.map(p=>`
+    <div class="pay-item">
+      <div class="row-between" style="align-items:flex-start;">
+        <div style="display:flex;gap:.75rem;align-items:flex-start;">
+          <span class="rank">${p.rank}</span>
+          <div><p style="font-weight:500;">${esc(p.item.name)}</p>
+            <p class="hint" style="margin-top:0;">${CATEGORY_LABELS[p.item.category]||""}${p.item.dueDate?` · vence ${fmtDate(p.item.dueDate)}`:""}</p></div>
+        </div>
+        <span style="font-weight:600;">${fmtMoney(p.item.amount)}</span>
+      </div>
+      <p class="small muted" style="margin-top:.5rem;">${esc(p.recommendation)}</p>
+    </div>`).join("")
+    : `<p class="muted small">No registraste pagos ni deudas para esta semana. Si surge algo, recuerda atender primero lo esencial (techo, comida, transporte).</p>`;
+
+  const planItems = r.plan.map(d=>`
+    <div class="plan-day"><span class="num">${d.day}</span>
+      <p style="font-weight:600;color:var(--ink-deep);">${esc(d.title)}</p>
+      <ul>${d.actions.map(a=>`<li>${esc(a)}</li>`).join("")}</ul></div>`).join("");
+
+  const reminderText = `Hoy mi límite de gasto es de ${fmtMoney(c.daily)}. Antes de comprar algo, voy a revisar si es esencial.`;
+
+  document.getElementById("result-body").innerHTML = `
+    ${r.crisis ? `<div class="safety"><span style="font-size:1.5rem;">🛟</span><div>
+      <strong>Antes de seguir, queremos cuidarte</strong>
+      <p class="small">Esta herramienta no está diseñada para atender emergencias emocionales. Por favor busca apoyo inmediato
+      con una persona de confianza, servicios de emergencia de tu localidad o una línea de ayuda profesional.</p></div></div>`:""}
+
+    <div class="risk-badge risk-${r.risk}">
+      <div style="display:flex;gap:.75rem;align-items:center;">
+        <span style="font-size:2rem;">${RISK_ICON[r.risk]}</span>
+        <div><p class="small" style="text-transform:uppercase;letter-spacing:.05em;opacity:.8;">Tu diagnóstico</p>
+          <p class="label">${RISK_LABEL[r.risk]}</p></div>
+      </div>
+      <p style="margin-top:1rem;">${RISK_MESSAGES[r.risk]}</p>
+    </div>
+
+    <div class="card">
+      <h3 style="font-size:1.15rem;">Resumen de tu semana</h3>
+      <div style="margin-top:1rem;">
+        <div class="summary-row"><span class="muted">Dinero disponible hoy</span><span class="val">${fmtMoney(c.availableCash)}</span></div>
+        <div class="summary-row"><span class="muted">Días hasta tu próximo ingreso</span><span class="val">${c.days}</span></div>
+        <div class="summary-row"><span class="muted">Total de pagos urgentes</span><span class="val">${fmtMoney(c.totalUrgent)}</span></div>
+        <div class="summary-row"><span class="muted">Total de gastos inevitables</span><span class="val">${fmtMoney(c.totalUnavoid)}</span></div>
+        <div class="summary-row"><span class="muted">Dinero restante estimado</span><span class="val" style="color:${c.remaining<0?'var(--risk-text)':'var(--ink)'}">${fmtMoney(c.remaining)}</span></div>
+      </div>
+      <div class="daily-box">
+        <p class="small" style="font-weight:500;color:var(--mint-600);">Puedes gastar al día</p>
+        <p class="amt">${fmtMoney(c.daily)} <span class="muted" style="font-size:1rem;font-weight:400;">/ día</span></p>
+        <p class="hint">Hasta tu próximo ingreso, repartido en ${c.days} ${c.days===1?"día":"días"}.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="font-size:1.15rem;">Qué conviene pagar primero</h3>
+      <p class="hint" style="margin-bottom:1rem;">Ordenado por lo esencial, las fechas y el riesgo de penalización.</p>
+      ${payItems}
+    </div>
+
+    <div class="card">
+      <h3 style="font-size:1.15rem;">Tu plan de 7 días</h3>
+      <p class="hint" style="margin-bottom:1.25rem;">Un paso a la vez. No tienes que hacerlo perfecto.</p>
+      ${planItems}
+    </div>
+
+    <div class="empathy"><div style="display:flex;gap:.75rem;">
+      <span style="font-size:1.5rem;">💚</span>
+      <div><p style="font-weight:600;color:var(--ink-deep);">Una nota para ti</p>
+        <p class="muted" style="margin-top:.25rem;">${esc(r.empathyMsg)}</p></div></div></div>
+
+    <div class="warnings"><div style="display:flex;gap:.5rem;align-items:center;font-weight:600;"><span>⚠️</span><span>Ten en cuenta</span></div>
+      <ul>${r.warnings.map(w=>`<li>${esc(w)}</li>`).join("")}</ul></div>
+
+    <div class="card no-print">
+      <h3 style="font-size:1.15rem;">Llévate tu plan</h3>
+      <p class="hint" style="margin-bottom:1rem;">Descárgalo en PDF (usa "Guardar como PDF" en el diálogo de impresión).</p>
+      <div style="display:flex;gap:.75rem;flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="window.print()">⬇ Descargar / Imprimir PDF</button>
+        <button class="btn btn-secondary" onclick="restart()">↺ Empezar de nuevo</button>
+      </div>
+      <div class="reminder-box">${esc(reminderText)}</div>
+      <div style="display:flex;gap:.75rem;flex-wrap:wrap;margin-top:.75rem;">
+        <button class="btn btn-secondary btn-sm" onclick="copyReminder('${esc(reminderText).replace(/'/g,"\\'")}')">📋 Copiar texto</button>
+        <a class="btn btn-secondary btn-sm" target="_blank" href="https://wa.me/?text=${encodeURIComponent(reminderText)}">💬 Enviar por WhatsApp</a>
+      </div>
+    </div>
+
+    <div class="premium-cta no-print">
+      <span class="pill" style="background:rgba(52,193,145,.2);color:var(--mint-400);">✨ Plan premium</span>
+      <h3 style="font-size:1.4rem;">¿Quieres pasar de la semana al mes?</h3>
+      <p>Con un pago único desbloqueas un plan extendido de 30 días, un PDF más detallado, checklist de deudas,
+        una tabla mensual simple y una guía para reducir gastos.</p>
+      <a href="#precios" class="btn btn-primary" style="margin-top:1rem;" onclick="goLanding()">Ver opciones premium →</a>
+    </div>
+
+    <div class="disclaimer"><span>ℹ️</span><p>Esta herramienta ofrece orientación educativa y organización financiera básica.
+      No sustituye asesoría financiera, legal, psicológica o médica profesional. Si estás en una situación de emergencia o
+      crisis emocional, busca ayuda profesional o contacta servicios de emergencia de tu localidad.</p></div>`;
+}
+
+function copyReminder(text){
+  navigator.clipboard?.writeText(text).then(()=>alert("Texto copiado.")).catch(()=>{});
+}
+function restart(){
+  step=1;
+  state.availableCash=""; state.nextIncomeDate=""; state.nextIncomeAmount="";
+  state.urgentPayments=[]; state.unavoidableExpenses=[]; state.debts=[];
+  state.noUnavoidable=false; state.reducibleExpenses=""; state.mainStress="";
+  show("view-form"); renderStep();
+}
+
+/* =========================================================================
+   INICIALIZACIÓN DE LANDING
+   ========================================================================= */
+document.getElementById("year").textContent = new Date().getFullYear();
+document.getElementById("pricing-cards").innerHTML = PLANS.map(p=>`
+  <div class="card price-card ${p.highlight?"highlight":""}">
+    ${p.highlight?`<span class="pill pill-mint" style="width:fit-content;margin-bottom:.5rem;">Más elegido</span>`:""}
+    <h3 style="font-size:1.1rem;">${p.name}</h3>
+    <p class="hint" style="margin-top:.25rem;">${p.tagline}</p>
+    <p class="price">${p.price===0?"Gratis":fmtMoney(p.price)}${p.price>0?`<span class="muted" style="font-size:.85rem;font-weight:400;"> · pago único</span>`:""}</p>
+    <ul>${p.features.map(f=>`<li>${f}</li>`).join("")}</ul>
+    <button class="btn ${p.highlight?"btn-primary":"btn-secondary"} btn-block" style="margin-top:1.5rem;" onclick="${p.price===0?"startForm()":"alert('Modo demo: configura tu pasarela de pago para cobrar de verdad.')"}">
+      ${p.price===0?"Empezar gratis":"Ver premium"}</button>
+  </div>`).join("");
+document.getElementById("faq-list").innerHTML = FAQS.map(([q,a],i)=>`
+  <details ${i===0?"open":""}><summary>${q}</summary><p>${a}</p></details>`).join("");
+</script>
+</body>
+</html>
